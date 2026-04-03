@@ -1,0 +1,563 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог книг{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+    /* ----- Filter Panels ----- */
+    .panel {
+        background-color: #fff; /* Slightly off-white for depth against page bg */
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        transition: box-shadow var(--transition-speed) var(--transition-easing), transform var(--transition-speed) var(--transition-easing);
+        border: 1px solid var(--color-navbar-border);
+        margin-bottom: 1.5rem; /* Spacing between panels */
+    }
+    .panel:hover {
+        box-shadow: var(--shadow-medium);
+        /* transform: translateY(-3px); // Optional subtle lift */
+    }
+
+    .panel-heading {
+        background-color: var(--color-primary-light);
+        color: var(--color-text-light);
+        font-family: var(--font-primary);
+        font-weight: 700;
+        border-bottom: 1px solid var(--color-primary);
+        border-top-left-radius: calc(var(--border-radius) - 1px); /* Adjust for border */
+        border-top-right-radius: calc(var(--border-radius) - 1px);
+        padding: 0.75em 1em;
+        font-size: 1.1em;
+    }
+
+    .panel-block, a.panel-block { /* Ensure specificity for <a> tags */
+        color: var(--color-text);
+        transition: background-color var(--transition-speed) var(--transition-easing),
+                    color var(--transition-speed) var(--transition-easing),
+                    transform 0.2s ease-out,
+                    padding-left 0.2s ease-out;
+        border-bottom: 1px solid var(--color-navbar-bg);
+        padding: 0.85em 1.2em; /* More padding */
+        font-weight: 500;
+        display: block; /* Ensure <a> takes full width */
+        width: 100%;
+    }
+    .panel-block:last-child, a.panel-block:last-child {
+        border-bottom: none;
+        border-bottom-left-radius: calc(var(--border-radius) - 1px);
+        border-bottom-right-radius: calc(var(--border-radius) - 1px);
+    }
+
+    .panel-block:hover, a.panel-block:hover {
+        color: var(--color-primary-dark);
+        background-color: var(--color-navbar-item-hover-bg);
+        /* transform: translateX(3px); // Optional indent on hover */
+        padding-left: 1.4em;
+    }
+    .panel-block.is-active, a.panel-block.is-active {
+        background-color: var(--color-accent);
+        color: var(--color-text-light);
+        font-weight: 700;
+        box-shadow: inset 3px 0 0 var(--color-primary-dark); /* Active indicator */
+    }
+    .panel-block.is-active:hover, a.panel-block.is-active:hover {
+        background-color: color-mix(in srgb, var(--color-accent) 90%, black);
+        color: var(--color-text-light);
+        padding-left: 1.2em; /* Reset padding for active hover */
+    }
+
+    .panel-filter-block {
+        max-height: 250px; /* Increased height */
+        overflow-y: auto;
+        background-color: #fff;
+        border-bottom-left-radius: calc(var(--border-radius) - 1px);
+        border-bottom-right-radius: calc(var(--border-radius) - 1px);
+    }
+    /* Custom scrollbar for panel-filter-block - Webkit */
+    .panel-filter-block::-webkit-scrollbar { width: 8px; }
+    .panel-filter-block::-webkit-scrollbar-track { background: var(--color-navbar-bg); border-radius: 10px; }
+    .panel-filter-block::-webkit-scrollbar-thumb { background: var(--color-primary-light); border-radius: 10px; }
+    .panel-filter-block::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+    /* Firefox scrollbar */
+    .panel-filter-block { scrollbar-width: thin; scrollbar-color: var(--color-primary-light) var(--color-navbar-bg); }
+
+
+    /* Select for sorting */
+    .panel-block .select select {
+        border-color: var(--color-primary-light);
+        font-family: var(--font-secondary);
+        font-weight: 500;
+        color: var(--color-text);
+        border-radius: var(--border-radius);
+        transition: border-color var(--transition-speed) var(--transition-easing), box-shadow var(--transition-speed) var(--transition-easing);
+    }
+    .panel-block .select select:hover,
+    .panel-block .select select:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--color-primary) 25%, transparent);
+    }
+    .panel-block .select:not(.is-multiple):not(.is-loading)::after { /* Arrow color */
+        border-color: var(--color-primary);
+        transition: transform 0.2s ease-out;
+    }
+    .panel-block .select:hover::after {
+        transform: translateY(-1px) scale(1.1);
+    }
+
+    /* ----- Book Cards ----- */
+    .columns.is-multiline .column {
+        margin-bottom: 2rem; /* Increased spacing between card rows */
+        opacity: 0; /* For animation */
+        transform: translateY(20px); /* For animation */
+        animation: cardFadeInUp 0.5s var(--transition-easing) forwards;
+    }
+
+    .card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-medium);
+        transition: transform var(--transition-speed) var(--transition-easing),
+                    box-shadow var(--transition-speed) var(--transition-easing);
+        overflow: hidden;
+        border: 1px solid var(--color-navbar-border); /* Subtle border for cards */
+    }
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .card-image {
+        border-bottom: 1px solid var(--color-navbar-bg);
+    }
+    .card-image figure {
+        overflow: hidden;
+    }
+    .card-image img {
+        transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); /* Smoother zoom */
+        display: block; /* Removes bottom space under image */
+    }
+    .card:hover .card-image img {
+        transform: scale(1.1); /* Slightly more zoom */
+    }
+
+    .card-content {
+        flex-grow: 1;
+        padding: 1.25rem;
+        /* border-bottom: 1px solid var(--color-navbar-bg); */ /* Moved to card-image border-bottom */
+    }
+    .card-content .title.is-5 {
+        margin-bottom: 0.5rem; /* Space between title and author */
+    }
+    .card-content .title.is-5 a {
+        color: var(--color-primary-dark);
+        font-family: var(--font-primary);
+        font-weight: 700;
+        transition: color var(--transition-speed) var(--transition-easing);
+    }
+    .card-content .title.is-5 a:hover {
+        color: var(--color-accent);
+    }
+    .card-content .subtitle.is-6 {
+        color: var(--color-text);
+        font-family: var(--font-secondary);
+        margin-bottom: 0.75rem;
+        font-weight: 400;
+    }
+    .card-content .is-size-7 { /* Category text */
+        color: var(--color-primary-light);
+        margin-bottom: 0.75rem;
+        font-style: italic;
+    }
+    .card-content .content.is-small {
+        color: var(--color-text);
+        line-height: 1.6;
+    }
+
+    .card-footer {
+        background-color: var(--color-bg);
+        border-top: 1px solid var(--color-navbar-border);
+        padding: 0;
+        display: flex; /* Ensure footer items are flex items */
+    }
+     /* This applies to the last footer if there are multiple */
+    .card-footer:last-of-type {
+        border-bottom-left-radius: calc(var(--border-radius) - 1px);
+        border-bottom-right-radius: calc(var(--border-radius) - 1px);
+    }
+
+    .card-footer-item {
+        padding: 0.75rem 0.5rem; /* Adjust padding */
+        font-family: var(--font-secondary);
+        align-items: center;
+        justify-content: center;
+        flex-grow: 1; /* Allow items to grow */
+        flex-basis: 0;  /* Allow items to shrink if needed */
+        text-align: center; /* Center text inside */
+        min-width: 0; /* Prevent overflow for long text in flex items */
+    }
+    .card-footer-item:not(:last-child) {
+        border-right: 1px solid var(--color-navbar-border);
+    }
+
+    .card-footer-item strong {
+        color: var(--color-primary-dark);
+    }
+
+    .card-footer-item.button {
+        border-radius: 0; /* Clean look in footer */
+        border: none;
+        font-weight: 700;
+        height: auto; /* Let padding define height */
+        padding: 0.75em 1em; /* Ensure buttons have good padding */
+        margin: 0;
+        width: 100%; /* Make button take full width of its footer item container */
+        line-height: 1.5; /* Align text better */
+        /* transition is inherited from .button in base.html */
+    }
+    .card-footer-item.button:hover { /* Override global button hover for this context */
+        transform: none; /* No lift for footer buttons to keep footer stable */
+        box-shadow: none;
+        /* Specific hover colors handled by button types below */
+    }
+    .card-footer-item.button:active {
+        transform: scale(0.97); /* Slight press effect */
+    }
+    .card-footer-item > form { /* If form is direct child */
+        display: flex;
+        width: 100%;
+    }
+
+    .button.is-link.is-light { /* "Подробнее" */
+        background-color: var(--color-button-light-bg);
+        color: var(--color-button-light-text);
+        border: 1px solid var(--color-button-light-border);
+    }
+    .button.is-link.is-light:hover {
+        background-color: var(--color-button-light-hover-bg);
+        border-color: var(--color-accent);
+        color: var(--color-primary-dark);
+    }
+
+    .button.is-success { /* "Купить" */
+        background-color: var(--color-accent);
+        color: var(--color-text-light);
+        border-color: transparent;
+    }
+    .button.is-success:hover {
+        background-color: color-mix(in srgb, var(--color-accent) 85%, black);
+    }
+
+    .button.is-info { /* "Арендовать" */
+        background-color: var(--color-primary);
+        color: var(--color-text-light);
+        border-color: transparent;
+    }
+    .button.is-info:hover {
+        background-color: var(--color-primary-dark);
+    }
+
+    .card-footer-item .has-text-grey-light.is-italic {
+        color: var(--color-primary-light) !important;
+        font-size: 0.9em;
+        width: 100%; /* Take full width to center text */
+    }
+    .card p.has-text-centered.is-size-7 { /* "В наличии" */
+        background-color: var(--color-bg);
+        color: var(--color-primary);
+        font-weight: 500;
+        border-top: 1px solid var(--color-navbar-border);
+        padding-top: 0.6rem !important; /* Bulma override */
+        padding-bottom: 0.6rem !important; /* Bulma override */
+        border-bottom-left-radius: calc(var(--border-radius) - 1px);
+        border-bottom-right-radius: calc(var(--border-radius) - 1px);
+    }
+
+    /* Page Titles */
+    .column > .title { /* Main title "Каталог книг" */
+        color: var(--color-primary-dark);
+        font-family: var(--font-primary);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 3px solid var(--color-accent);
+        display: inline-block;
+        font-size: 2.25rem; /* Larger title */
+    }
+    .column > .subtitle { /* Filter indicators */
+        color: var(--color-text);
+        font-family: var(--font-secondary);
+        font-weight: 400;
+        font-size: 1.15rem;
+        margin-top: 0;
+        margin-bottom: 2rem;
+    }
+
+    /* No books found message */
+    .no-books-message { /* Added a class for better targeting */
+        font-family: var(--font-secondary);
+        color: var(--color-text);
+        font-size: 1.2em;
+        padding: 2rem;
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        border: 1px solid var(--color-navbar-border);
+    }
+
+    @keyframes cardFadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive adjustments */
+    @media screen and (max-width: 768px) { /* Bulma's mobile breakpoint */
+        .column.is-one-quarter { /* Stack filter panel on top */
+            margin-bottom: 2rem;
+        }
+        .panel-filter-block {
+            max-height: 200px; /* Shorter scrollable area on mobile */
+        }
+        .card-footer {
+            flex-direction: column; /* Stack footer items vertically on mobile */
+        }
+        .card-footer-item:not(:last-child) {
+            border-right: none;
+            border-bottom: 1px solid var(--color-navbar-border); /* Horizontal separator when stacked */
+        }
+        .card-footer-item.button {
+             border-radius: var(--border-radius); /* Add radius back for stacked buttons */
+             margin: 0.25rem 0.5rem; /* Spacing for stacked buttons */
+             width: calc(100% - 1rem); /* Adjust width with margin */
+        }
+        .card-footer-item {
+            padding: 0.5rem;
+        }
+        /* Adjust footer that has two actions like buy/rent */
+        .card-footer:nth-of-type(2) {
+            flex-direction: row; /* Keep buy/rent side-by-side if possible, or they stack too much */
+        }
+        .card-footer:nth-of-type(2) .card-footer-item {
+             flex-basis: 50%; /* Try to give them half width */
+        }
+         .card-footer:nth-of-type(2) .card-footer-item:not(:last-child) {
+            border-bottom: none; /* Remove bottom border if they are side-by-side */
+            border-right: 1px solid var(--color-navbar-border);
+        }
+        .card-footer:nth-of-type(2) .card-footer-item:last-child {
+             border-right: none;
+        }
+
+
+    }
+     @media screen and (max-width: 480px) {
+        .card-footer:nth-of-type(2) { /* Stack buy/rent on very small screens */
+            flex-direction: column;
+        }
+        .card-footer:nth-of-type(2) .card-footer-item {
+             flex-basis: auto;
+        }
+        .card-footer:nth-of-type(2) .card-footer-item:not(:last-child) {
+            border-right: none;
+            border-bottom: 1px solid var(--color-navbar-border);
+        }
+     }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="columns">
+    <div class="column is-one-quarter">
+        <nav class="panel">
+            <p class="panel-heading">Сортировка</p>
+            <div class="panel-block">
+                <div class="control is-expanded">
+                    <div class="select is-fullwidth">
+                        <select id="sortSelect" onchange="handleSortFilterChange(this.value, true)">
+                            <option value="title" {% if sort_by == 'title' %}selected{% endif %}>По названию</option>
+                            <option value="author" {% if sort_by == 'author' %}selected{% endif %}>По автору</option>
+                            <option value="publication_year" {% if sort_by == 'publication_year' %}selected{% endif %}>По году (новые)</option>
+                            <option value="category" {% if sort_by == 'category' %}selected{% endif %}>По категории</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <nav class="panel">
+            <p class="panel-heading">Категории</p>
+            <div class="panel-filter-block">
+                <a href="{{ request.path }}" data-filter-type="category" data-filter-value="" class="panel-block {% if not current_category %}is-active{% endif %}">
+                    Все категории
+                </a>
+                {% for category in categories %}
+                <a href="{% url 'store:book_list_by_category' category.id %}" data-filter-type="category" data-filter-value="{{ category.id }}" class="panel-block {% if current_category == category %}is-active{% endif %}">
+                    {{ category.name }} ({{ category.num_books }})
+                </a>
+                {% endfor %}
+            </div>
+        </nav>
+
+        <nav class="panel">
+            <p class="panel-heading">Авторы</p>
+            <div class="panel-filter-block">
+                <a href="{{ request.path }}" data-filter-type="author" data-filter-value="" class="panel-block {% if not current_author %}is-active{% endif %}">
+                    Все авторы
+                </a>
+                {% for author_name_val in authors %} {# Renamed to avoid conflict if authors is complex #}
+                <a href="{% url 'store:book_list_by_author' author_name=author_name_val %}" data-filter-type="author" data-filter-value="{{ author_name_val }}" class="panel-block {% if current_author == author_name_val %}is-active{% endif %}">
+                    {{ author_name_val }}
+                </a>
+                {% endfor %}
+            </div>
+        </nav>
+
+        <nav class="panel">
+            <p class="panel-heading">Год написания</p>
+            <div class="panel-filter-block">
+                <a href="{{ request.path }}" data-filter-type="year" data-filter-value="" class="panel-block {% if not current_year %}is-active{% endif %}">
+                    Все года
+                </a>
+                {% for year_val in years %}
+                <a href="{% url 'store:book_list_by_year' year=year_val %}" data-filter-type="year" data-filter-value="{{ year_val }}" class="panel-block {% if current_year == year_val %}is-active{% endif %}">
+                    {{ year_val }}
+                </a>
+                {% endfor %}
+            </div>
+        </nav>
+    </div>
+
+    <div class="column">
+        <h1 class="title">{{ page_title }}</h1>
+        {% if current_category %}<h2 class="subtitle">Категория: {{ current_category.name }}</h2>{% endif %}
+        {% if current_author %}<h2 class="subtitle">Автор: {{ current_author }}</h2>{% endif %}
+        {% if current_year %}<h2 class="subtitle">Год: {{ current_year }}</h2>{% endif %}
+
+        {% if books %}
+            <div class="columns is-multiline">
+                {% for book in books %}
+                <div class="column is-one-third">
+                    <div class="card">
+                        <div class="card-image">
+                            <figure class="image is-4by3">
+                                <img src="https://via.placeholder.com/400x300.png?text={{ book.title|slice:':20'|urlencode }}..." alt="Обложка книги {{ book.title }}">
+                            </figure>
+                        </div>
+                        <div class="card-content">
+                            <p class="title is-5"><a href="{% url 'store:book_detail' book.id %}">{{ book.title }}</a></p>
+                            <p class="subtitle is-6">{{ book.author }} ({{ book.publication_year }})</p>
+                            <p class="is-size-7">Категория: {{ book.category.name|default:'Не указана' }}</p>
+                            <div class="content is-small">
+                                {{ book.description|truncatewords:20 }}
+                            </div>
+                        </div>
+                        <footer class="card-footer"> {# Footer 1: Price & Details #}
+                            <p class="card-footer-item">
+                                <span>Цена: <strong>{{ book.price }} руб.</strong></span>
+                            </p>
+                            <p class="card-footer-item"> {# Wrap button in p for consistent flex behavior #}
+                                <a href="{% url 'store:book_detail' book.id %}" class="button is-small is-link is-light is-fullwidth">Подробнее</a>
+                            </p>
+                        </footer>
+                        <footer class="card-footer"> {# Footer 2: Actions #}
+                            {% if book.is_available_for_purchase and book.stock_quantity > 0 %}
+                                <form method="post" action="{% url 'store:purchase_book' book.id %}" class="card-footer-item" style="padding:0;"> {% csrf_token %}
+                                    <button type="submit" class="button is-success is-small is-fullwidth">Купить</button>
+                                </form>
+                            {% else %}
+                                <p class="card-footer-item"><span class="has-text-grey-light is-italic">Нет для покупки</span></p>
+                            {% endif %}
+                            {% if book.is_available_for_rent and book.stock_quantity > 0 %}
+                                 <a href="{% url 'store:book_detail' book.id %}#rent" class="card-footer-item button is-info is-small is-fullwidth">Арендовать</a>
+                            {% else %}
+                                <p class="card-footer-item"><span class="has-text-grey-light is-italic">Нет для аренды</span></p>
+                            {% endif %}
+                        </footer>
+                         <p class="has-text-centered is-size-7 has-text-grey pt-2 pb-2">В наличии: {{ book.stock_quantity }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="has-text-centered no-books-message">Книги не найдены по вашему запросу. Попробуйте изменить фильтры.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function buildUrl(basePath, params) {
+        const url = new URL(basePath, window.location.origin);
+        for (const key in params) {
+            if (params[key]) { // Add param only if it has a value
+                url.searchParams.set(key, params[key]);
+            }
+        }
+        return url.toString();
+    }
+
+    function getCurrentFilters() {
+        const params = new URLSearchParams(window.location.search);
+        return {
+            sort: params.get('sort'),
+            // You might need to get current category_id, author_name, year from the URL if they are not part of the base path
+            // For this example, we assume filters are applied by changing the base path via Django URLs
+        };
+    }
+    
+    window.handleSortFilterChange = function(value, isSortChange) {
+        const currentUrl = new URL(window.location.href);
+        const params = new URLSearchParams(currentUrl.search);
+
+        if (isSortChange) { // Value is the sort_by field
+            params.set('sort', value);
+        } else { // Value is a filter link (element)
+            const filterLink = value; // 'value' is the element in this case
+            const filterType = filterLink.dataset.filterType; // e.g., 'category', 'author', 'year'
+            const filterValue = filterLink.dataset.filterValue; // e.g., category.id or author_name
+            
+            // This part is tricky because filters change the base path (e.g., /category/1/)
+            // The sort parameter needs to be appended to this new base path.
+            // The links in HTML already point to the correct base path for filters.
+            // We just need to append the current sort order.
+            
+            let newPath = filterLink.href; // This URL already has the filter applied in its path
+            const newPathUrl = new URL(newPath); // Parse it to easily add/modify search params
+            const currentSort = document.getElementById('sortSelect').value;
+            if (currentSort) {
+                 newPathUrl.searchParams.set('sort', currentSort);
+            }
+            window.location.href = newPathUrl.toString();
+            return; // Exit after navigation
+        }
+        
+        currentUrl.search = params.toString();
+        window.location.href = currentUrl.toString();
+    };
+
+    // Add event listeners to filter links
+    document.querySelectorAll('.panel-filter-block a').forEach(link => {
+        link.addEventListener('click', function(event) {
+            event.preventDefault();
+            handleSortFilterChange(this, false); // 'this' is the link element
+        });
+    });
+
+    // Update sort select to use the new handler without onchange attribute
+    const sortSelectEl = document.getElementById('sortSelect');
+    if (sortSelectEl) {
+        sortSelectEl.onchange = function() {
+            handleSortFilterChange(this.value, true);
+        };
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,187 @@
+[
+  {
+    "model": "store.category",
+    "pk": 1,
+    "fields": {
+      "name": "Фантастика"
+    }
+  },
+  {
+    "model": "store.category",
+    "pk": 2,
+    "fields": {
+      "name": "Детектив"
+    }
+  },
+  {
+    "model": "store.category",
+    "pk": 3,
+    "fields": {
+      "name": "Классика"
+    }
+  },
+  {
+    "model": "store.category",
+    "pk": 4,
+    "fields": {
+      "name": "Научная литература"
+    }
+  },
+  {
+    "model": "store.category",
+    "pk": 5,
+    "fields": {
+      "name": "Детская литература"
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 1,
+    "fields": {
+      "title": "Дюна",
+      "author": "Фрэнк Герберт",
+      "publication_year": 1965,
+      "category": 1,
+      "description": "Эпический научно-фантастический роман о пустынной планете Арракис, единственном источнике 'пряности' - вещества, расширяющего сознание и необходимого для межзвездной навигации.",
+      "price": "750.00",
+      "stock_quantity": 10,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 2,
+    "fields": {
+      "title": "Убийство в Восточном экспрессе",
+      "author": "Агата Кристи",
+      "publication_year": 1934,
+      "category": 2,
+      "description": "Знаменитый детектив Эркюля Пуаро, расследующего загадочное убийство в поезде, застрявшем в снегах. Каждый из пассажиров мог быть убийцей.",
+      "price": "500.00",
+      "stock_quantity": 15,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 3,
+    "fields": {
+      "title": "Мастер и Маргарита",
+      "author": "Михаил Булгаков",
+      "publication_year": 1967,
+      "category": 3,
+      "description": "Сатирический роман о визите дьявола в Москву 1930-х годов, переплетающий библейские мотивы и историю любви Мастера и Маргариты.",
+      "price": "600.00",
+      "stock_quantity": 8,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": false
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 4,
+    "fields": {
+      "title": "Sapiens: Краткая история человечества",
+      "author": "Юваль Ной Харари",
+      "publication_year": 2011,
+      "category": 4,
+      "description": "Обзор истории человечества от эволюции архаичных человеческих видов в каменном веке до XXI века, фокусирующийся на когнитивной, аграрной и научной революциях.",
+      "price": "900.00",
+      "stock_quantity": 12,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 5,
+    "fields": {
+      "title": "Гарри Поттер и философский камень",
+      "author": "Дж.К. Роулинг",
+      "publication_year": 1997,
+      "category": 5,
+      "description": "Первая книга о приключениях юного волшебника Гарри Поттера, который узнает о своем магическом происхождении и отправляется в школу чародейства и волшебства Хогвартс.",
+      "price": "650.00",
+      "stock_quantity": 20,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 6,
+    "fields": {
+      "title": "Задача трех тел",
+      "author": "Лю Цысинь",
+      "publication_year": 2008,
+      "category": 1,
+      "description": "Китайский научно-фантастический роман, первый в трилогии \"Память о прошлом Земли\". Рассказывает о первом контакте человечества с внеземной цивилизацией.",
+      "price": "800.00",
+      "stock_quantity": 7,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 7,
+    "fields": {
+      "title": "1984",
+      "author": "Джордж Оруэлл",
+      "publication_year": 1949,
+      "category": 3,
+      "description": "Классический антиутопический роман, описывающий тоталитарное общество, где правительство осуществляет тотальный контроль над жизнью граждан.",
+      "price": "550.00",
+      "stock_quantity": 9,
+      "is_available_for_purchase": false,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 8,
+    "fields": {
+      "title": "Код да Винчи",
+      "author": "Дэн Браун",
+      "publication_year": 2003,
+      "category": 2,
+      "description": "Захватывающий триллер, в котором гарвардский профессор Роберт Лэнгдон расследует убийство в Лувре и раскрывает тайны, связанные с работами Леонардо да Винчи.",
+      "price": "700.00",
+      "stock_quantity": 0,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 9,
+    "fields": {
+      "title": "Маленький принц",
+      "author": "Антуан де Сент-Экзюпери",
+      "publication_year": 1943,
+      "category": 5,
+      "description": "Аллегорическая повесть-сказка, наиболее известное произведение Антуана де Сент-Экзюпери. Сказка о мужестве, мудрости, дружбе и любви.",
+      "price": "450.00",
+      "stock_quantity": 25,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": true
+    }
+  },
+  {
+    "model": "store.book",
+    "pk": 10,
+    "fields": {
+      "title": "Космос",
+      "author": "Карл Саган",
+      "publication_year": 1980,
+      "category": 4,
+      "description": "Книга, основанная на одноименном телесериале, исследует Вселенную, от самых маленьких частиц до огромных галактик, и место человека в ней.",
+      "price": "950.00",
+      "stock_quantity": 5,
+      "is_available_for_purchase": true,
+      "is_available_for_rent": false
+    }
+  }
+] 

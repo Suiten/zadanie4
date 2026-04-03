@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Выход{% endblock %}
+
+{% block content %}
+<div class="columns is-centered">
+    <div class="column is-half">
+        <div class="box has-text-centered">
+            <h1 class="title">Вы успешно вышли из системы.</h1>
+            <p>Спасибо, что посетили наш магазин!</p>
+            <div class="buttons is-centered mt-4">
+                <a href="{% url 'login' %}" class="button is-primary">Войти снова</a>
+                <a href="{% url 'store:book_list' %}" class="button is-light">На главную</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

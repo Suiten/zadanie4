@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+    {# Font Awesome is used for input icons. Consider moving this to base.html if used globally. #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .registration-page-wrapper .box {
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            animation: formBoxFadeInUp 0.7s var(--transition-easing) 0.1s forwards; /* Same animation as login */
+            background-color: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--color-navbar-border);
+            padding: 2.5rem 3rem;
+        }
+
+        /* Re-use formBoxFadeInUp from previous example if it's globally available, or define here if not */
+        @keyframes formBoxFadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .registration-page-wrapper .title { /* "{{ page_title }}" */
+            font-family: var(--font-primary);
+            color: var(--color-primary-dark);
+            font-size: 2.2rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-accent);
+            display: inline-block;
+        }
+
+        /* Styling for Django Form Fields (largely reusable from login form styles) */
+        .registration-page-wrapper .field .label {
+            color: var(--color-primary);
+            font-family: var(--font-secondary);
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.75rem !important;
+        }
+
+        .registration-page-wrapper .field .input, /* If Django widgets render with .input class */
+        .registration-page-wrapper .field input[type="text"],
+        .registration-page-wrapper .field input[type="password"],
+        .registration-page-wrapper .field input[type="email"],
+        .registration-page-wrapper .field input:not([type="checkbox"]):not([type="radio"]) /* Catch-all for other text-like inputs */
+        {
+            font-family: var(--font-secondary);
+            border-color: var(--color-primary-light);
+            border-radius: var(--border-radius);
+            box-shadow: none;
+            transition: border-color var(--transition-speed) var(--transition-easing),
+                        box-shadow var(--transition-speed) var(--transition-easing);
+            font-size: 1rem;
+            height: 2.8em;
+            /* width: 100%; // Handled by Bulma or fallback */
+            /* padding: 0.75em; // Handled by Bulma or fallback */
+        }
+
+        /* Specific for when Django does not add .input class for general text-like inputs */
+        .registration-page-wrapper .field input[type="text"]:not(.input),
+        .registration-page-wrapper .field input[type="password"]:not(.input),
+        .registration-page-wrapper .field input[type="email"]:not(.input),
+        .registration-page-wrapper .field input:not([type="checkbox"]):not([type="radio"]):not(.input)
+        {
+             width: 100%;
+             padding: 0.75em; /* Should match .input from Bulma */
+             box-sizing: border-box;
+        }
+
+
+        .registration-page-wrapper .field .input:focus,
+        .registration-page-wrapper .field input[type="text"]:focus,
+        .registration-page-wrapper .field input[type="password"]:focus,
+        .registration-page-wrapper .field input[type="email"]:focus,
+        .registration-page-wrapper .field input:not([type="checkbox"]):not([type="radio"]):focus
+        {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--color-primary) 25%, transparent);
+        }
+
+        .registration-page-wrapper .control.has-icons-left .input,
+        .registration-page-wrapper .control.has-icons-left input[type="text"],
+        .registration-page-wrapper .control.has-icons-left input[type="password"],
+        .registration-page-wrapper .control.has-icons-left input[type="email"] {
+            padding-left: 2.8em !important; /* Ensure space for icon */
+        }
+        .registration-page-wrapper .control.has-icons-left .icon.is-left {
+            height: 2.8em; /* Match input height */
+            width: 2.8em;  /* Match input height */
+            color: var(--color-primary-light);
+            font-size: 1rem; /* Adjust icon size within the container */
+        }
+        .registration-page-wrapper .field .input:focus ~ .icon.is-left,
+        .registration-page-wrapper .field input[type="text"]:focus ~ .icon.is-left,
+        .registration-page-wrapper .field input[type="password"]:focus ~ .icon.is-left,
+        .registration-page-wrapper .field input[type="email"]:focus ~ .icon.is-left {
+            color: var(--color-primary); /* Change icon color on focus */
+        }
+
+        .registration-page-wrapper .help { /* For help_text and errors */
+            font-family: var(--font-secondary);
+            font-weight: 500;
+            margin-top: 0.4rem;
+            font-size: 0.9rem;
+            color: var(--color-text); /* Default help text color */
+        }
+        .registration-page-wrapper .help.is-danger { /* Error messages */
+            color: #cc0000; /* A strong red for errors, can be themed too */
+        }
+        .registration-page-wrapper .help ul { /* For password validation help text */
+            list-style: disc;
+            margin-left: 20px;
+            margin-top: 0.5em;
+            padding-left: 0.5em; /* Indent list items */
+        }
+        .registration-page-wrapper .help ul li {
+            margin-bottom: 0.3em;
+        }
+
+
+        /* Notification styling is handled by base.html */
+
+        .registration-page-wrapper .button.is-primary { /* "Зарегистрироваться" button */
+            background-color: var(--color-accent); /* Use accent for registration */
+            color: var(--color-text-light);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding-left: 2em;
+            padding-right: 2em;
+            /* Transitions inherited from base.html */
+        }
+        .registration-page-wrapper .button.is-primary:hover {
+            background-color: color-mix(in srgb, var(--color-accent) 85%, black);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .registration-page-wrapper hr {
+            background-color: var(--color-navbar-border);
+            height: 1px;
+            margin: 2.5rem 0;
+        }
+
+        .registration-page-wrapper .box p {
+            font-family: var(--font-secondary);
+            color: var(--color-text);
+            font-size: 1rem;
+        }
+        .registration-page-wrapper .box p a {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--color-primary-light);
+            transition: color var(--transition-speed) var(--transition-easing),
+                        border-bottom-color var(--transition-speed) var(--transition-easing);
+        }
+        .registration-page-wrapper .box p a:hover {
+            color: var(--color-primary-dark);
+            border-bottom-color: var(--color-primary-dark);
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="columns is-centered registration-page-wrapper">
+    <div class="column is-two-thirds-tablet is-half-desktop"> {# Adjusted column width for registration form #}
+        <div class="box">
+            <h1 class="title has-text-centered">{{ page_title }}</h1>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="notification is-danger is-light">
+                        <button class="delete"></button> {# Added delete button #}
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}" class="label">{{ field.label_tag }}</label>
+                        <div class="control {% if field.name == 'username' or field.name == 'email' or field.widget_type == 'password' %}has-icons-left{% endif %}">
+                            {{ field }} {# Ensure widget attrs add 'class': 'input' in forms.py for best results #}
+                            {% if field.name == 'username' %}
+                                <span class="icon is-small is-left"><i class="fas fa-user"></i></span>
+                            {% elif field.name == 'email' %}
+                                <span class="icon is-small is-left"><i class="fas fa-envelope"></i></span>
+                            {% elif field.widget_type == 'password' and field.name != 'password_confirm' %} {# Generic password icon, exclude confirm if it exists #}
+                                {# <span class="icon is-small is-left"><i class="fas fa-lock"></i></span> #}
+                                {# Password fields in Django registration usually don't get icons by default unless you add them to widgets #}
+                                {# This template assumes password fields won't have icons unless specified for username/email #}
+                                {# If you want icons for password fields, you'd add to the `has-icons-left` condition and the icon span #}
+                            {% endif %}
+                        </div>
+                        {% if field.help_text %}
+                            {# Django's default PasswordChangeForm/PasswordResetForm uses <ul> for help_text #}
+                            <div class="help content is-small mt-1"> {# Wrap in div for block display, use .content for Bulma list styling #}
+                                {{ field.help_text|safe }}
+                            </div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="help is-danger">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="field mt-5">
+                    <div class="control has-text-centered">
+                        <button type="submit" class="button is-primary is-medium is-fullwidth">Зарегистрироваться</button>
+                    </div>
+                </div>
+            </form>
+            <hr>
+            <p class="has-text-centered">
+                Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

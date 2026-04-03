@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<h1 class="title">Мой профиль: {{ user.username }}</h1>
+<p class="subtitle">Имя: {{ user.first_name|default:'Не указано' }} {{ user.last_name|default:'' }}</p>
+<p>Email: {{ user.email }}</p>
+
+<hr>
+
+<div class="columns">
+    <div class="column">
+        <h2 class="title is-4">Активные аренды</h2>
+        {% if active_rentals %}
+            <div class="list">
+                {% for rental in active_rentals %}
+                    <div class="list-item box">
+                        <div class="list-item-content">
+                            <div class="list-item-title">
+                                <a href="{% url 'store:book_detail' rental.book.id %}">{{ rental.book.title }}</a>
+                            </div>
+                            <div class="list-item-description">
+                                Автор: {{ rental.book.author }}<br>
+                                Арендовано: {{ rental.rental_date|date:"d.m.Y H:i" }}<br>
+                                Вернуть до: <strong>{{ rental.due_date|date:"d.m.Y H:i" }}</strong>
+                                {% if rental.due_date < now and rental.is_active %}
+                                    <span class="tag is-danger is-light ml-2">Просрочено</span>
+                                {% elif rental.due_date|timesince < "7 days" and rental.is_active %}
+                                    <span class="tag is-warning is-light ml-2">Скоро истекает</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <a href="{% url 'store:rental_history' %}" class="button is-link is-light mt-3">Вся история аренды &rarr;</a>
+        {% else %}
+            <p>У вас нет активных аренд.</p>
+        {% endif %}
+    </div>
+    <div class="column">
+        <h2 class="title is-4">Последние покупки</h2>
+        {% if recent_purchases %}
+            <div class="list">
+                {% for purchase in recent_purchases %}
+                    <div class="list-item box">
+                        <div class="list-item-content">
+                            <div class="list-item-title">
+                                <a href="{% url 'store:book_detail' purchase.book.id %}">{{ purchase.book.title }}</a>
+                            </div>
+                            <div class="list-item-description">
+                                Автор: {{ purchase.book.author }}<br>
+                                Куплено: {{ purchase.purchase_date|date:"d.m.Y H:i" }} за {{ purchase.price_at_purchase }} руб.
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <a href="{% url 'store:purchase_history' %}" class="button is-link is-light mt-3">Вся история покупок &rarr;</a>
+        {% else %}
+            <p>Вы еще ничего не купили.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %} 

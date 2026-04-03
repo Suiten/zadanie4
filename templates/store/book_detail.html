@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+    .book-detail-page .column {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: detailFadeInUp 0.6s var(--transition-easing) forwards;
+    }
+    .book-detail-page .column.is-two-thirds { /* Main content */
+        animation-delay: 0.1s;
+    }
+    .book-detail-page .column.is-one-third { /* Sidebar/Rental */
+        animation-delay: 0.25s;
+    }
+    .button.back-to-list { /* Back button */
+        opacity: 0;
+        transform: translateY(20px);
+        animation: detailFadeInUp 0.6s var(--transition-easing) 0.4s forwards;
+    }
+
+    @keyframes detailFadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Main Book Info Box */
+    .book-info-box {
+        background-color: #fff; /* Slightly off-white for contrast with page bg */
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-medium);
+        border: 1px solid var(--color-navbar-border);
+        padding: 2rem 2.5rem; /* More horizontal padding */
+        transition: box-shadow var(--transition-speed) var(--transition-easing);
+    }
+    .book-info-box:hover {
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .book-info-box .title { /* Book Title */
+        font-family: var(--font-primary);
+        color: var(--color-primary-dark);
+        font-size: 2.6rem;
+        margin-bottom: 0.4rem;
+        line-height: 1.2;
+    }
+    .book-info-box .subtitle { /* Author & Year */
+        font-family: var(--font-secondary);
+        color: var(--color-text);
+        font-size: 1.3rem;
+        font-weight: 400;
+        margin-bottom: 1.75rem;
+    }
+    .book-info-box .book-meta p {
+        font-size: 1.1rem;
+        color: var(--color-text);
+        margin-bottom: 0.8rem;
+        line-height: 1.6;
+    }
+    .book-info-box .book-meta strong {
+        color: var(--color-primary);
+        font-weight: 700;
+        margin-right: 0.5em;
+    }
+    .book-info-box .content.mt-4 { /* Description section */
+        margin-top: 1.5rem !important;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-navbar-bg);
+    }
+    .book-info-box .content p.has-text-weight-semibold { /* "Описание:" label */
+        font-family: var(--font-primary);
+        font-size: 1.25rem;
+        color: var(--color-primary-dark);
+        margin-bottom: 0.75rem;
+    }
+    .book-info-box .content div { /* Actual description text from |linebreaks */
+        font-family: var(--font-secondary);
+        line-height: 1.75;
+        color: var(--color-text);
+        font-size: 1.05rem;
+    }
+    .book-info-box hr {
+        background-color: var(--color-navbar-border);
+        height: 1px;
+        margin: 2rem 0;
+    }
+    .book-info-box .buttons .button.is-success { /* "Купить" button */
+        background-color: var(--color-accent);
+        color: var(--color-text-light);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-light);
+        /* Transition from base.html */
+    }
+    .book-info-box .buttons .button.is-success:hover {
+        background-color: color-mix(in srgb, var(--color-accent) 85%, black);
+        box-shadow: var(--shadow-medium);
+        transform: translateY(-3px);
+    }
+    .book-info-box .buttons .button.is-success[disabled] {
+        background-color: var(--color-primary-light);
+        color: color-mix(in srgb, var(--color-text-light) 70%, transparent);
+        box-shadow: none;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    .book-info-box .buttons .button.is-success[disabled]:hover {
+        transform: none; /* No hover effect for disabled */
+    }
+
+
+    /* Rental Box */
+    #rent.box {
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        border: 1px solid var(--color-navbar-border);
+        padding: 1.75rem 2rem;
+        transition: box-shadow var(--transition-speed) var(--transition-easing);
+    }
+    #rent.box:hover {
+        box-shadow: var(--shadow-medium);
+    }
+    #rent .title.is-4 { /* "Арендовать книгу" */
+        font-family: var(--font-primary);
+        color: var(--color-primary-dark);
+        margin-bottom: 1.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--color-accent);
+        display: inline-block; /* To make border-bottom fit content */
+    }
+    #rent .field {
+        margin-bottom: 1.5rem;
+    }
+    #rent .label { /* Form labels */
+        color: var(--color-primary);
+        font-family: var(--font-secondary);
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 0.75rem !important; /* Bulma override */
+    }
+    #rent .control label.radio {
+        color: var(--color-text);
+        font-family: var(--font-secondary);
+        margin-bottom: 0.6rem;
+        display: inline-flex; /* Align radio and text better */
+        align-items: center;
+        transition: color var(--transition-speed) var(--transition-easing);
+        padding: 0.25rem 0; /* More clickable area */
+    }
+    #rent .control label.radio:hover {
+        color: var(--color-primary);
+    }
+    #rent .control label.radio input[type="radio"] {
+        margin-right: 0.5em;
+        accent-color: var(--color-primary); /* Modern way to color radio/checkbox */
+        transform: scale(1.1);
+    }
+     /* Fallback for older browsers for accent-color */
+    @supports not (accent-color: var(--color-primary)) {
+        #rent .control label.radio input[type="radio"] {
+            /* Add custom radio styles here if needed for older browsers */
+        }
+    }
+
+    #rent .button.is-info { /* "Арендовать" button */
+        background-color: var(--color-primary);
+        color: var(--color-text-light);
+        font-weight: 700;
+        /* Transition from base.html */
+    }
+    #rent .button.is-info:hover {
+        background-color: var(--color-primary-dark);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-medium);
+    }
+    
+    /* "Not available for rent" Box */
+    .rental-unavailable-box {
+        background-color: var(--color-navbar-bg) !important; /* Override Bulma's has-background-light */
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        border: 1px dashed var(--color-primary-light);
+        box-shadow: var(--shadow-light);
+    }
+    .rental-unavailable-box p {
+        color: var(--color-text);
+        font-family: var(--font-secondary);
+        font-style: italic;
+        font-size: 1.05rem;
+    }
+
+    /* Back to List Button */
+    .button.is-light.back-to-list {
+        margin-top: 2.5rem !important; /* More space */
+        /* Other styles inherited from base.html .button.is-light */
+        font-weight: 700;
+        padding-left: 1.5em;
+        padding-right: 1.5em;
+    }
+    .button.is-light.back-to-list:hover {
+        /* Hover effect from base.html */
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="columns book-detail-page">
+    <div class="column is-two-thirds">
+        <div class="box book-info-box">
+            <h1 class="title">{{ book.title }}</h1>
+            <h2 class="subtitle">{{ book.author }} ({{ book.publication_year }})</h2>
+            
+            <div class="book-meta">
+                <p><strong>Категория:</strong> {{ book.category.name|default:"Не указана" }}</p>
+                <p><strong>Цена:</strong> {{ book.price }} руб.</p>
+                <p><strong>В наличии:</strong> {{ book.stock_quantity }} шт.</p>
+            </div>
+            
+            <div class="content mt-4">
+                <p class="has-text-weight-semibold">Описание:</p>
+                <div>{# Div to wrap the linebreaks content for better styling #}
+                    {{ book.description|linebreaks|default:"Описание отсутствует." }}
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="buttons">
+                {% if book.is_available_for_purchase and book.stock_quantity > 0 %}
+                    <form method="post" action="{% url 'store:purchase_book' book.id %}" class="mr-2">
+                        {% csrf_token %}
+                        <button type="submit" class="button is-success is-medium">Купить за {{ book.price }} руб.</button>
+                    </form>
+                {% else %}
+                    <button class="button is-success is-medium" title="Недоступно для покупки или нет в наличии" disabled>Купить</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="column is-one-third">
+        {% if book.is_available_for_rent and book.stock_quantity > 0 %}
+        <div id="rent" class="box">
+            <h3 class="title is-4 has-text-centered">Арендовать книгу</h3>
+            <form method="post" action="{% url 'store:rent_book' book.id %}">
+                {% csrf_token %}
+                <div class="field">
+                    <label class="label" for="{{ rental_form.rental_period_days.id_for_label }}">{{ rental_form.rental_period_days.label }}</label>
+                    <div class="control">
+                        {% for radio in rental_form.rental_period_days %}
+                            <label class="radio" for="{{ radio.id_for_label }}">
+                                {{ radio.tag }} <span class="pl-1">{{ radio.choice_label }}</span>
+                            </label><br>
+                        {% endfor %}
+                    </div>
+                    {% if rental_form.rental_period_days.errors %}
+                        {% for error in rental_form.rental_period_days.errors %}
+                            <p class="help is-danger">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="field mt-5"> {# More space before button #}
+                    <div class="control">
+                        <button type="submit" class="button is-info is-fullwidth is-medium">Арендовать</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% else %}
+            <div class="box rental-unavailable-box"> {# Removed has-background-light, using custom class #}
+                 <p class="has-text-centered has-text-grey">Книга недоступна для аренды в данный момент.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<a href="{% url 'store:book_list' %}" class="button is-light back-to-list">← Назад к списку книг</a>
+
+{% endblock %}

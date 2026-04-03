@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+    {# Font Awesome is used for input icons. Consider moving this to base.html if used globally. #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .login-page-wrapper .box {
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            animation: formBoxFadeInUp 0.7s var(--transition-easing) 0.1s forwards;
+            background-color: #fff; /* Slightly off-white for contrast */
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-heavy); /* More prominent shadow for focus */
+            border: 1px solid var(--color-navbar-border);
+            padding: 2.5rem 3rem; /* Generous padding */
+        }
+
+        @keyframes formBoxFadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-page-wrapper .title { /* "Вход в систему" */
+            font-family: var(--font-primary);
+            color: var(--color-primary-dark);
+            font-size: 2.2rem; /* Larger title */
+            margin-bottom: 2.5rem; /* More space below title */
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-accent);
+            display: inline-block; /* To make border fit content */
+        }
+
+        /* Styling for Django Form Fields to match Bulma and Theme */
+        .login-page-wrapper .field .label {
+            color: var(--color-primary);
+            font-family: var(--font-secondary);
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.75rem !important; /* Bulma override */
+        }
+
+        .login-page-wrapper .field .input, /* If Django widgets render with .input class */
+        .login-page-wrapper .field input[type="text"],
+        .login-page-wrapper .field input[type="password"],
+        .login-page-wrapper .field input[type="email"] {
+            font-family: var(--font-secondary);
+            border-color: var(--color-primary-light);
+            border-radius: var(--border-radius);
+            box-shadow: none; /* Remove default browser shadow */
+            transition: border-color var(--transition-speed) var(--transition-easing),
+                        box-shadow var(--transition-speed) var(--transition-easing);
+            font-size: 1rem;
+            height: 2.8em; /* Consistent height */
+            /* width: 100%; // Already handled by Bulma's .input or the fallback below */
+            /* padding: 0.75em; // Already handled by Bulma's .input or the fallback below */
+        }
+
+        /* Specific for when Django does not add .input class */
+        .login-page-wrapper .field input[type="text"]:not(.input),
+        .login-page-wrapper .field input[type="password"]:not(.input),
+        .login-page-wrapper .field input[type="email"]:not(.input) {
+             width: 100%;
+             padding: 0.75em;
+             box-sizing: border-box; /* Important for width:100% and padding */
+        }
+
+
+        .login-page-wrapper .field .input:focus,
+        .login-page-wrapper .field input[type="text"]:focus,
+        .login-page-wrapper .field input[type="password"]:focus,
+        .login-page-wrapper .field input[type="email"]:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--color-primary) 25%, transparent);
+        }
+
+        .login-page-wrapper .control.has-icons-left .input,
+        .login-page-wrapper .control.has-icons-left input[type="text"],
+        .login-page-wrapper .control.has-icons-left input[type="password"],
+        .login-page-wrapper .control.has-icons-left input[type="email"] {
+            padding-left: 2.8em !important; /* Ensure space for icon */
+        }
+        .login-page-wrapper .control.has-icons-left .icon.is-left {
+            height: 2.8em; /* Match input height */
+            width: 2.8em;  /* Match input height */
+            color: var(--color-primary-light);
+            font-size: 1rem; /* Adjust icon size within the container */
+        }
+        .login-page-wrapper .field .input:focus ~ .icon.is-left, /* When input next to icon is focused */
+        .login-page-wrapper .field input[type="text"]:focus ~ .icon.is-left,
+        .login-page-wrapper .field input[type="password"]:focus ~ .icon.is-left {
+            color: var(--color-primary); /* Change icon color on focus */
+        }
+
+        .login-page-wrapper .help.is-danger {
+            font-family: var(--font-secondary);
+            font-weight: 500;
+            margin-top: 0.4rem;
+        }
+
+        /* Notification styling for non-field errors is handled by base.html */
+
+        .login-page-wrapper .button.is-primary { /* "Войти" button */
+            background-color: var(--color-primary);
+            color: var(--color-text-light);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding-left: 2em;
+            padding-right: 2em;
+            /* Transitions inherited from base.html */
+        }
+        .login-page-wrapper .button.is-primary:hover {
+            background-color: var(--color-primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .login-page-wrapper hr {
+            background-color: var(--color-navbar-border);
+            height: 1px;
+            margin: 2.5rem 0; /* More spacing around hr */
+        }
+
+        .login-page-wrapper .box p { /* Text below hr */
+            font-family: var(--font-secondary);
+            color: var(--color-text);
+            font-size: 1rem;
+        }
+        .login-page-wrapper .box p a {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--color-primary-light);
+            transition: color var(--transition-speed) var(--transition-easing),
+                        border-bottom-color var(--transition-speed) var(--transition-easing);
+        }
+        .login-page-wrapper .box p a:hover {
+            color: var(--color-primary-dark);
+            border-bottom-color: var(--color-primary-dark);
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="columns is-centered login-page-wrapper">
+    <div class="column is-half-tablet is-one-third-desktop"> {# More constrained on larger screens #}
+        <div class="box">
+            <h1 class="title has-text-centered">Вход в систему</h1>
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="notification is-danger is-light">
+                        <button class="delete"></button> {# Added delete button for consistency #}
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}" class="label">{{ form.username.label_tag }}</label>
+                    <div class="control has-icons-left">
+                        {{ form.username }} {# This should ideally have class="input" via widget attrs #}
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-user"></i>
+                        </span>
+                    </div>
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <p class="help is-danger">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password.id_for_label }}" class="label">{{ form.password.label_tag }}</label>
+                    <div class="control has-icons-left">
+                        {{ form.password }} {# This should ideally have class="input" via widget attrs #}
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                    </div>
+                     {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <p class="help is-danger">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                {% url 'store:book_list' as default_redirect_url %}
+                <input type="hidden" name="next" value="{{ next|default:default_redirect_url }}" />
+
+                <div class="field mt-5"> {# Added margin-top for spacing #}
+                    <div class="control has-text-centered"> {# Centered button #}
+                        <button type="submit" class="button is-primary is-medium is-fullwidth">Войти</button> {# Made button fullwidth #}
+                    </div>
+                </div>
+            </form>
+            <hr>
+            <p class="has-text-centered">
+                Нет аккаунта? <a href="{% url 'store:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a>.
+            </p>
+            <p class="has-text-centered mt-2">
+                <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

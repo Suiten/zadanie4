@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление арендами{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+    .admin-rentals-page .title { /* Main page title */
+        font-family: var(--font-primary);
+        color: var(--color-primary-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 3px solid var(--color-accent);
+        display: inline-block;
+        font-size: 2.25rem;
+    }
+
+    .admin-rentals-page .column {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: rentalColumnFadeInUp 0.6s var(--transition-easing) forwards;
+    }
+    .admin-rentals-page .column:nth-child(1) { animation-delay: 0.1s; }
+    .admin-rentals-page .column:nth-child(2) { animation-delay: 0.25s; }
+
+    @keyframes rentalColumnFadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .admin-rentals-page .title.is-4 { /* Section titles */
+        font-family: var(--font-primary);
+        color: var(--color-primary-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--color-navbar-border);
+    }
+    .admin-rentals-page .title.is-4.has-text-danger { /* Overdue section title */
+        color: var(--color-danger-text) !important; /* Ensure override Bulma */
+        border-bottom-color: color-mix(in srgb, var(--color-danger-text) 40%, transparent);
+    }
+
+    /* Table Styling */
+    .admin-rentals-page .table {
+        background-color: #fff; /* Slightly off-white for tables */
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-medium);
+        border: 1px solid var(--color-navbar-border);
+        margin-bottom: 2rem; /* Space below tables */
+        font-family: var(--font-secondary);
+    }
+    .admin-rentals-page .table thead th {
+        background-color: var(--color-navbar-bg);
+        color: var(--color-primary-dark);
+        font-family: var(--font-primary);
+        font-weight: 700;
+        border-bottom: 2px solid var(--color-primary-light);
+        padding: 1em 0.75em;
+        text-align: left;
+    }
+    .admin-rentals-page .table tbody td {
+        padding: 0.85em 0.75em;
+        vertical-align: middle;
+        color: var(--color-text);
+        border-bottom: 1px solid var(--color-navbar-bg);
+    }
+    .admin-rentals-page .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .admin-rentals-page .table.is-striped tbody tr:nth-child(even) {
+        background-color: var(--color-bg); /* Use page bg for subtle stripe */
+    }
+    .admin-rentals-page .table.is-hoverable tbody tr:hover {
+        background-color: var(--color-navbar-item-hover-bg) !important; /* Ensure hover is visible */
+        color: var(--color-primary-dark);
+    }
+    .admin-rentals-page .table tbody tr:hover td a {
+        color: var(--color-primary-dark);
+    }
+
+    .admin-rentals-page .table td a { /* Links within table cells */
+        color: var(--color-primary);
+        font-weight: 600;
+        text-decoration: none;
+        transition: color var(--transition-speed) var(--transition-easing);
+    }
+    .admin-rentals-page .table td a:hover {
+        color: var(--color-primary-dark);
+        text-decoration: underline;
+    }
+
+    /* Specific styling for overdue table */
+    .admin-rentals-page .table.is-danger thead th {
+        background-color: color-mix(in srgb, var(--color-danger-bg) 50%, var(--color-navbar-bg));
+        color: var(--color-danger-text);
+        border-bottom-color: var(--color-danger-text);
+    }
+    .admin-rentals-page .table tbody tr.has-background-danger-light,
+    .admin-rentals-page .table.is-danger tbody tr.has-background-danger-light { /* Target the row itself */
+        background-color: color-mix(in srgb, var(--color-danger-bg) 60%, transparent) !important;
+    }
+    .admin-rentals-page .table tbody tr.has-background-danger-light td {
+        color: var(--color-danger-text);
+        font-weight: 500; /* Slightly bolder for overdue items */
+    }
+     .admin-rentals-page .table tbody tr.has-background-danger-light td a {
+        color: color-mix(in srgb, var(--color-danger-text) 90%, black);
+    }
+    .admin-rentals-page .table tbody tr.has-background-danger-light:hover {
+        background-color: color-mix(in srgb, var(--color-danger-bg) 80%, transparent) !important;
+    }
+
+
+    .admin-rentals-page p:not(.title) { /* "No rentals..." messages and footer note */
+        font-family: var(--font-secondary);
+        color: var(--color-text);
+        font-size: 1.05rem;
+        padding: 1rem;
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        border: 1px solid var(--color-navbar-border);
+        margin-bottom: 1.5rem;
+    }
+
+    .admin-rentals-page .footer-note {
+        background-color: var(--color-navbar-bg);
+        color: var(--color-text);
+        border-left: 4px solid var(--color-accent);
+        padding: 1.25rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        margin-top: 2.5rem !important;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    .admin-rentals-page .footer-note small {
+        font-size: inherit; /* Make small tag inherit parent size */
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-rentals-page">
+    <h1 class="title">{{ page_title }}</h1>
+
+    <div class="columns">
+        <div class="column">
+            <h2 class="title is-4">Скоро истекают (в течение 7 дней)</h2>
+            {% if expiring_soon %}
+                <div class="table-container"> {# Optional wrapper for overflow on small screens #}
+                    <table class="table is-striped is-hoverable is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th>Пользователь</th>
+                                <th>Книга</th>
+                                <th>Дата аренды</th>
+                                <th>Дата возврата</th>
+                                <th>Осталось дней</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rental in expiring_soon %}
+                            <tr>
+                                <td>{{ rental.user.username }}</td>
+                                <td><a href="{% url 'store:book_detail' rental.book.id %}">{{ rental.book.title }}</a></td>
+                                <td>{{ rental.rental_date|date:"d.m.Y H:i" }}</td>
+                                <td>{{ rental.due_date|date:"d.m.Y H:i" }}</td>
+                                <td>{{ rental.due_date|timeuntil }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Нет аренд, истекающих в ближайшие 7 дней.</p>
+            {% endif %}
+        </div>
+
+        <div class="column">
+            <h2 class="title is-4 has-text-danger">Просроченные аренды</h2>
+            {% if overdue %}
+                <div class="table-container">
+                    <table class="table is-striped is-hoverable is-fullwidth is-danger">
+                        <thead>
+                            <tr>
+                                <th>Пользователь</th>
+                                <th>Книга</th>
+                                <th>Дата аренды</th>
+                                <th>Дата возврата</th>
+                                <th>Просрочено на</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rental in overdue %}
+                            <tr class="has-background-danger-light"> {# Class remains for explicit styling #}
+                                <td>{{ rental.user.username }}</td>
+                                <td><a href="{% url 'store:book_detail' rental.book.id %}">{{ rental.book.title }}</a></td>
+                                <td>{{ rental.rental_date|date:"d.m.Y H:i" }}</td>
+                                <td>{{ rental.due_date|date:"d.m.Y H:i" }}</td>
+                                <td>{{ rental.due_date|timesince }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Нет просроченных аренд.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

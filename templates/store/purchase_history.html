@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}История покупок{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+    .purchase-history-page .title:not(.is-profile-section) { /* Main page title */
+        font-family: var(--font-primary);
+        color: var(--color-primary-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 3px solid var(--color-accent);
+        display: inline-block;
+        font-size: 2.25rem;
+        animation: titleFadeInDown 0.5s var(--transition-easing) forwards;
+    }
+
+    /* Re-use animations from previous examples or define here if not globally available */
+    @keyframes titleFadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tableFadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+
+    /* Table Styling - Consistent with Rental History */
+    .purchase-history-page .table {
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-medium);
+        border: 1px solid var(--color-navbar-border);
+        margin-bottom: 2rem;
+        font-family: var(--font-secondary);
+        opacity: 0;
+        transform: translateY(20px);
+        animation: tableFadeInUp 0.6s var(--transition-easing) 0.2s forwards;
+    }
+
+    .purchase-history-page .table thead th {
+        background-color: var(--color-navbar-bg);
+        color: var(--color-primary-dark);
+        font-family: var(--font-primary);
+        font-weight: 700;
+        border-bottom: 2px solid var(--color-primary-light);
+        padding: 1em 0.75em;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .purchase-history-page .table tbody td {
+        padding: 0.85em 0.75em;
+        vertical-align: middle;
+        color: var(--color-text);
+        border-bottom: 1px solid var(--color-navbar-bg);
+    }
+    .purchase-history-page .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .purchase-history-page .table.is-striped tbody tr:nth-child(even) {
+        background-color: var(--color-bg);
+    }
+    .purchase-history-page .table.is-hoverable tbody tr:hover {
+        background-color: var(--color-navbar-item-hover-bg) !important;
+        color: var(--color-primary-dark);
+    }
+
+    /* Price cell styling */
+    .purchase-history-page .table tbody td:nth-child(4) { /* Assuming price is 4th column */
+        font-weight: 600;
+        color: var(--color-primary-dark); /* Make price stand out a bit */
+    }
+
+
+    /* Action Button in table - Consistent with Rental History */
+    .purchase-history-page .table .button.is-small.is-link.is-light {
+        background-color: var(--color-button-light-bg);
+        color: var(--color-button-light-text);
+        border: 1px solid var(--color-button-light-border);
+        font-weight: 600;
+        padding: 0.4em 0.8em;
+        font-size: 0.85rem;
+        /* Transition from base.html */
+    }
+    .purchase-history-page .table .button.is-small.is-link.is-light:hover {
+        background-color: var(--color-button-light-hover-bg);
+        border-color: var(--color-accent);
+        color: var(--color-primary-dark);
+        /* Transform from base.html will apply */
+    }
+
+
+    /* "No purchases" Message */
+    .purchase-history-page .no-purchases-message {
+        font-family: var(--font-secondary);
+        color: var(--color-text);
+        font-size: 1.1rem;
+        padding: 1.5rem;
+        background-color: #fff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        border: 1px solid var(--color-navbar-border);
+        margin-top: 1rem;
+        text-align: center;
+        animation: fadeIn 0.5s var(--transition-easing) 0.2s forwards;
+    }
+
+    /* Back to Profile Button - Consistent */
+    .purchase-history-page .button.back-to-profile {
+        margin-top: 2.5rem !important;
+        font-weight: 700;
+        padding-left: 1.5em;
+        padding-right: 1.5em;
+        animation: fadeIn 0.5s var(--transition-easing) 0.4s forwards;
+        /* Other styles inherited from base.html .button.is-light */
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="purchase-history-page">
+    <h1 class="title">История покупок</h1>
+
+    {% if purchases %}
+        <div class="table-container"> {# Optional wrapper for responsiveness #}
+            <table class="table is-striped is-hoverable is-fullwidth">
+                <thead>
+                    <tr>
+                        <th>Книга</th>
+                        <th>Автор</th>
+                        <th>Дата покупки</th>
+                        <th>Цена</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase.book.title }}</td>
+                        <td>{{ purchase.book.author }}</td>
+                        <td>{{ purchase.purchase_date|date:"d.m.Y H:i" }}</td>
+                        <td>{{ purchase.price_at_purchase }} руб.</td>
+                        <td><a href="{% url 'store:book_detail' purchase.book.id %}" class="button is-small is-link is-light">Страница книги</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="no-purchases-message">Вы еще ничего не покупали.</p>
+    {% endif %}
+
+    <a href="{% url 'store:user_profile' %}" class="button is-light back-to-profile">← Назад в профиль</a>
+</div>
+{% endblock %}
